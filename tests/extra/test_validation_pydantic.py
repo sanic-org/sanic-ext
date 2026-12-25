@@ -164,6 +164,21 @@ def test_validate_query(app):
     assert response.json["q"] == "Snoopy"
 
 
+async def test_validate_query_preserves_single_value_for_bare_list(app):
+    class Search(pydantic.BaseModel):
+        q: str
+        tag: list
+
+    @app.get("/search")
+    @validate(query=Search)
+    async def handler(_, query: Search):
+        return json(query.model_dump())
+
+    _, response = await app.asgi_client.get("/search?q=Snoopy&tag=dog")
+    assert response.status == 200
+    assert response.json == {"q": "Snoopy", "tag": ["dog"]}
+
+
 def test_validate_query_basemodel_ignore_extra(app):
     class Search(pydantic.BaseModel):
         model_config = pydantic.ConfigDict(extra="ignore")
