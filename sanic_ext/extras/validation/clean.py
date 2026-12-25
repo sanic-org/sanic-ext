@@ -31,6 +31,7 @@ def clean_data(
 def _coerce(param_type: Optional[Type], value: Any) -> Any:
     if (
         get_origin(param_type) is not list
+        and param_type is not list
         and isinstance(value, list)
         and len(value) == 1
     ):
